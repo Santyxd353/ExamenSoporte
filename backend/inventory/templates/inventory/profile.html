@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Mi perfil</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --secondary-2:#f4eadc; --paper:#fbf8f1; --surface:#fff; --line:rgba(25,40,29,.16); --muted:#687268; --shadow:0 18px 50px rgba(25,40,29,.14); }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--paper); color:#162019; font-family:Inter,"Segoe UI",Arial,sans-serif; }
+      header { background:var(--primary); color:var(--secondary-2); }
+      .container { width:min(1180px, calc(100% - 32px)); margin:0 auto; }
+      .bar { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:78px; }
+      .brand { display:flex; align-items:center; gap:12px; font-weight:900; }
+      .brand span:first-child { display:grid; width:44px; height:44px; place-items:center; border-radius:8px; background:var(--secondary); color:var(--primary); }
+      nav { display:flex; gap:10px; flex-wrap:wrap; }
+      nav a { display:inline-flex; align-items:center; min-height:38px; border:1px solid rgba(223,200,169,.28); border-radius:8px; padding:0 13px; color:var(--secondary-2); text-decoration:none; font-weight:800; }
+      main { display:grid; grid-template-columns:420px minmax(0,1fr); gap:16px; padding:24px 0 54px; }
+      .panel { border:1px solid var(--line); border-radius:8px; background:var(--surface); box-shadow:var(--shadow); padding:18px; }
+      h1,h2 { margin:0 0 14px; }
+      form { display:grid; gap:10px; }
+      input { min-height:44px; border:1px solid var(--line); border-radius:8px; padding:0 12px; font:inherit; }
+      button { min-height:44px; border:0; border-radius:8px; background:var(--primary); color:var(--secondary-2); font-weight:900; cursor:pointer; }
+      .order { width:100%; border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:10px; background:#fffdf9; color:inherit; text-align:left; box-shadow:none; transition:border-color .16s ease, transform .16s ease; }
+      .order:hover { border-color:rgba(223,200,169,.85); transform:translateY(-1px); }
+      .order-head { display:flex; justify-content:space-between; gap:12px; align-items:start; }
+      .order-total { color:var(--primary); font-weight:900; }
+      .status { display:inline-flex; min-height:28px; align-items:center; border-radius:999px; padding:0 9px; background:var(--secondary); color:var(--primary); font-size:.78rem; font-weight:900; }
+      .muted { color:var(--muted); }
+      .msg { margin:0 0 12px; border-radius:8px; padding:10px 12px; background:var(--secondary-2); color:var(--primary); font-weight:800; }
+      .detail-modal { position:fixed; inset:0; z-index:40; display:none; place-items:center; background:rgba(25,40,29,.72); padding:18px; }
+      .detail-modal.open { display:grid; }
+      .detail-card { width:min(760px,100%); max-height:calc(100vh - 36px); overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--surface); box-shadow:0 26px 86px rgba(0,0,0,.28); }
+      .detail-head { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px; background:var(--primary); color:var(--secondary-2); }
+      .detail-head h2 { margin:0; }
+      .detail-close,.receipt-link { display:inline-flex; min-height:38px; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:8px; padding:0 12px; background:white; color:var(--primary); text-decoration:none; font-weight:900; }
+      .detail-body { display:grid; gap:12px; padding:16px; }
+      .detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+      .detail-box { border:1px solid var(--line); border-radius:8px; padding:10px; background:#fffdf9; }
+      .detail-box span { display:block; color:var(--muted); font-size:.78rem; font-weight:800; }
+      .detail-box strong { display:block; margin-top:5px; overflow-wrap:anywhere; }
+      .item-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; border-bottom:1px solid var(--line); padding:8px 0; }
+      .item-row small { color:var(--muted); }
+      .detail-actions { display:flex; gap:10px; flex-wrap:wrap; }
+      @media (max-width:900px){ main,.detail-grid { grid-template-columns:1fr; } .bar { align-items:stretch; flex-direction:column; padding:16px 0; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand"><span>T</span><strong>TUMOMITO</strong></div>
+        <nav>
+          <a href="/tienda/">Tienda</a>
+          {% if user_is_admin %}
+            <a href="/">Dashboard</a><a href="/panel/">Panel</a><a href="/stock/">Stock</a><a href="/admin/">Admin</a>
+          {% elif user_is_seller %}
+            <a href="/ventas/">Venta local</a><a href="/stock/">Stock</a>
+          {% else %}
+            <a href="/pedidos/">Pedidos</a>
+          {% endif %}
+          <a href="/cuenta/logout/">Salir</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section class="panel">
+        <h1>Mi perfil</h1>
+        {% for message in messages %}<p class="msg">{{ message }}</p>{% endfor %}
+        <form method="post">
+          {% csrf_token %}
+          <input name="full_name" value="{{ customer.full_name }}" placeholder="Nombre completo" required />
+          <input name="phone" value="{{ customer.phone }}" placeholder="Telefono" required />
+          <input name="email" value="{{ customer.email }}" placeholder="Correo" />
+          <input name="document" value="{{ customer.document }}" placeholder="Documento" />
+          <input name="address" value="{{ customer.address }}" placeholder="Direccion principal" />
+          <input name="password" type="password" placeholder="Nueva contrasena (opcional)" />
+          <button type="submit">Actualizar datos</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Mis pedidos anteriores</h2>
+        {% for order in orders %}
+          <button class="order" type="button" onclick="openProfileOrder('profile-order-{{ order.id }}')">
+            <span class="order-head">
+              <strong>{{ order.sale_code|default:"Sin codigo" }}</strong>
+              <span class="status">{{ order.get_status_display }}</span>
+            </span>
+            <p class="muted">{{ order.get_fulfillment_method_display }} | {{ order.created_at|date:"d/m/Y H:i" }}</p>
+            <span class="order-total">Bs {{ order.total }}</span>
+          </button>
+        {% empty %}
+          <p class="muted">Aun no tienes pedidos.</p>
+        {% endfor %}
+      </section>
+    </main>
+    {% for order in orders %}
+      <template id="profile-order-{{ order.id }}">
+        <div class="detail-grid">
+          <div class="detail-box"><span>Codigo</span><strong>{{ order.sale_code|default:"Sin codigo" }}</strong></div>
+          <div class="detail-box"><span>Cliente</span><strong>{{ order.customer.full_name }}</strong></div>
+          <div class="detail-box"><span>Telefono</span><strong>{{ order.customer.phone }}</strong></div>
+          <div class="detail-box"><span>Correo</span><strong>{{ order.customer.email|default:"-" }}</strong></div>
+          <div class="detail-box"><span>Pedido</span><strong>{{ order.get_status_display }}</strong></div>
+          <div class="detail-box"><span>Pago</span><strong>{{ order.payment.get_status_display }}</strong></div>
+          <div class="detail-box"><span>Referencia QR</span><strong>{{ order.payment.qr_reference|default:"-" }}</strong></div>
+          <div class="detail-box">
+            <span>Revision</span>
+            <strong>
+              {% if order.payment.status == "submitted" %}
+                Comprobante enviado. Revision maxima: 24 horas.
+              {% elif order.payment.status == "rejected" %}
+                {{ order.payment.review_note|default:"Comprobante rechazado." }}
+              {% elif order.payment.status == "confirmed" %}
+                Pago validado.
+              {% else %}
+                Pendiente de subir comprobante.
+              {% endif %}
+            </strong>
+          </div>
+          <div class="detail-box"><span>Subtotal</span><strong>Bs {{ order.subtotal }}</strong></div>
+          <div class="detail-box"><span>Total</span><strong>Bs {{ order.total }}</strong></div>
+          {% if order.fulfillment_method == "delivery" %}
+            <div class="detail-box" style="grid-column:1/-1;">
+              <span>Entrega delivery</span>
+              <strong>{{ order.delivery_place_name|default:order.delivery_address }}</strong>
+              <p class="muted">{{ order.delivery_address }}</p>
+              <p class="muted">Horario: {{ order.delivery_scheduled_at|date:"d/m/Y H:i" }} | Costo delivery Bs {{ order.delivery_fee }}</p>
+            </div>
+          {% else %}
+            <div class="detail-box" style="grid-column:1/-1;">
+              <span>Entrega</span>
+              <strong>Recojo en local</strong>
+              <p class="muted">Presenta el codigo de nota de venta en caja.</p>
+            </div>
+          {% endif %}
+        </div>
+        <div>
+          <h3>Productos comprados</h3>
+          {% for item in order.items.all %}
+            <div class="item-row">
+              <div>
+                <strong>{{ item.product_name }}</strong>
+                <small>{{ item.product.code }} | {{ item.quantity }} x Bs {{ item.unit_price }}</small>
+                {% if item.warranty_selected %}
+                  <small>Garantia extendida: Bs {{ item.warranty_total }}</small>
+                {% endif %}
+              </div>
+              <strong>Bs {{ item.line_total }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="detail-actions">
+          {% if order.payment.status == "confirmed" %}
+            <a class="receipt-link" href="/api/orders/{{ order.id }}/receipt.pdf">Descargar comprobante</a>
+          {% elif order.payment.status == "submitted" %}
+            <span class="status">Esperando comprobacion</span>
+          {% elif order.payment.status == "rejected" %}
+            <span class="status">Comprobante rechazado</span>
+          {% else %}
+            <span class="status">Pendiente de pago</span>
+          {% endif %}
+        </div>
+      </template>
+    {% endfor %}
+    <section class="detail-modal" id="profileOrderModal" aria-hidden="true">
+      <article class="detail-card">
+        <div class="detail-head">
+          <h2>Detalle del pedido</h2>
+          <button class="detail-close" id="closeProfileOrder" type="button">Cerrar</button>
+        </div>
+        <div class="detail-body" id="profileOrderBody"></div>
+      </article>
+    </section>
+    <script>
+      const profileOrderModal = document.querySelector("#profileOrderModal");
+      const profileOrderBody = document.querySelector("#profileOrderBody");
+      const closeProfileOrder = document.querySelector("#closeProfileOrder");
+
+      function openProfileOrder(templateId) {
+        const template = document.getElementById(templateId);
+        if (!template) return;
+        profileOrderBody.innerHTML = template.innerHTML;
+        profileOrderModal.classList.add("open");
+        profileOrderModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeProfileOrderModal() {
+        profileOrderModal.classList.remove("open");
+        profileOrderModal.setAttribute("aria-hidden", "true");
+        profileOrderBody.innerHTML = "";
+      }
+
+      closeProfileOrder.addEventListener("click", closeProfileOrderModal);
+      profileOrderModal.addEventListener("click", (event) => {
+        if (event.target === profileOrderModal) closeProfileOrderModal();
+      });
+    </script>
+  </body>
+</html>

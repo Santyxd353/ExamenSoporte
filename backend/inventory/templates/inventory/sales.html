@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Venta local</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --paper:#fbf8f1; --ink:#172019; --muted:#687268; --line:rgba(25,40,29,.16); --success:#126b46; --danger:#8f2f24; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+      button,input,select { font:inherit; }
+      header { background:var(--primary); color:#f4eadc; }
+      .container { width:min(1280px, calc(100% - 32px)); margin:0 auto; }
+      .bar { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:78px; }
+      .brand { display:flex; align-items:center; gap:10px; font-weight:900; }
+      .brand-mark { display:grid; width:42px; height:42px; place-items:center; border-radius:8px; background:var(--secondary); color:var(--primary); }
+      nav { display:flex; gap:10px; flex-wrap:wrap; }
+      nav a,.button-link { display:inline-flex; min-height:40px; align-items:center; border:1px solid rgba(223,200,169,.3); border-radius:8px; padding:0 13px; color:#f4eadc; text-decoration:none; font-weight:800; }
+      .hero { padding:28px 0 34px; }
+      .hero h1 { margin:0; font-size:clamp(2rem,4vw,3.7rem); }
+      .hero p { max-width:780px; color:rgba(244,234,220,.78); }
+      main { padding:22px 0 50px; }
+      .stats,.grid,.search-grid,.totals { display:grid; gap:14px; }
+      .stats { grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:16px; }
+      .stat,.panel,.product,.cart-item,.result-card { border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 16px 42px rgba(25,40,29,.1); }
+      .stat { padding:16px; }
+      .stat span,.muted { color:var(--muted); }
+      .stat strong { display:block; margin-top:8px; color:var(--primary); font-size:1.55rem; }
+      .grid { grid-template-columns:minmax(0,1fr) 390px; align-items:start; }
+      .panel { padding:16px; }
+      .panel h2 { margin:0 0 12px; }
+      .search-grid { grid-template-columns:minmax(0,1fr) 180px; }
+      input,select { width:100%; min-height:44px; border:1px solid var(--line); border-radius:8px; padding:0 12px; }
+      button,.primary-button,.secondary-button { min-height:44px; border-radius:8px; padding:0 14px; font-weight:900; cursor:pointer; }
+      button,.primary-button { border:0; background:var(--primary); color:#f4eadc; }
+      .secondary-button { border:1px solid var(--line); background:#fff; color:var(--primary); text-decoration:none; display:inline-flex; align-items:center; }
+      .danger { background:var(--danger); }
+      .products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; max-height:560px; overflow:auto; padding-right:4px; }
+      .product { padding:12px; display:grid; gap:8px; }
+      .product strong { line-height:1.2; }
+      .product small { color:var(--muted); }
+      .product-row,.cart-row,.totals div { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+      .price { color:var(--success); font-weight:900; }
+      .checkout { display:grid; gap:10px; }
+      .cart-list { display:grid; gap:10px; max-height:280px; overflow:auto; }
+      .cart-item { padding:10px; }
+      .qty { display:inline-flex; gap:8px; align-items:center; }
+      .qty button { width:30px; height:30px; min-height:30px; padding:0; }
+      .warranty-choice { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+      .warranty-choice button { min-height:34px; border:1px solid var(--line); background:white; color:var(--primary); font-size:.78rem; }
+      .warranty-choice button.active { background:var(--secondary); border-color:var(--secondary); }
+      .warranty-note { display:block; margin-top:7px; color:var(--muted); font-size:.78rem; line-height:1.25; }
+      .totals { border-top:2px solid var(--primary); margin-top:12px; padding-top:12px; font-weight:900; }
+      .result-card { display:none; margin-top:14px; padding:14px; border-color:rgba(18,107,70,.35); }
+      .result-card.open { display:grid; gap:8px; }
+      .code { color:var(--primary); font-size:1.6rem; font-weight:900; }
+      .status { display:inline-flex; width:max-content; min-height:28px; align-items:center; border-radius:999px; padding:0 10px; background:#dff7e9; color:var(--success); font-weight:900; font-size:.8rem; }
+      .verify-box { display:grid; gap:10px; margin-top:14px; }
+      .items { display:grid; gap:8px; margin-top:8px; }
+      .item-line { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:6px; }
+      .toast { position:fixed; right:18px; bottom:18px; display:none; max-width:360px; padding:14px 16px; border-radius:8px; background:var(--primary); color:#f4eadc; font-weight:800; }
+      .toast.show { display:block; }
+      .toast.error { background:var(--danger); }
+      @media (max-width:920px){ .stats,.grid,.products,.search-grid{grid-template-columns:1fr;} .bar{align-items:flex-start; flex-direction:column; padding:16px 0;} }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand"><span class="brand-mark">T</span><span>TUMOMITO Ventas</span></div>
+        <nav>
+          {% if user_is_admin %}<a href="/">Dashboard</a><a href="/panel/">Panel</a><a href="/admin/">Admin</a>{% endif %}
+          <a href="/tienda/">Tienda</a>
+          <a href="/stock/">Stock</a>
+          <a href="/cuenta/perfil/">Perfil</a>
+          <a href="/cuenta/logout/">Salir</a>
+        </nav>
+      </div>
+      <section class="container hero">
+        <h1>Venta local, pago y nota en un solo flujo.</h1>
+        <p>El vendedor registra la transaccion, el sistema descuenta stock, confirma el pago y genera la nota de venta descargable.</p>
+      </section>
+    </header>
+
+    <main class="container">
+      <section class="stats">
+        <div class="stat"><span>Pedidos pendientes de pago</span><strong>{{ pending_orders }}</strong></div>
+        <div class="stat"><span>Ventas registradas</span><strong>Bs {{ today_sales }}</strong></div>
+        <div class="stat"><span>Operacion</span><strong>Local</strong></div>
+      </section>
+
+      <section class="grid">
+        <div>
+          <section class="panel">
+            <h2>Productos disponibles</h2>
+            <div class="search-grid">
+              <input id="productSearch" type="search" placeholder="Buscar por codigo, producto o proveedor" />
+              <select id="sortSelect"><option value="stock">Mas stock</option><option value="price">Mayor precio</option><option value="name">Nombre</option></select>
+            </div>
+            <div class="products" id="products"></div>
+          </section>
+
+          <section class="panel" style="margin-top:14px;">
+            <h2>Verificar nota web</h2>
+            <div class="search-grid">
+              <input id="saleCodeInput" placeholder="Codigo de venta, ejemplo NV-000011" />
+              <button id="verifyButton" type="button">Verificar</button>
+            </div>
+            <div class="verify-box" id="verifyResult"></div>
+          </section>
+        </div>
+
+        <aside class="panel">
+          <h2>Venta local</h2>
+          <form class="checkout" id="localSaleForm">
+            <input id="fullName" placeholder="Nombre del cliente" required />
+            <input id="phone" placeholder="Telefono" required />
+            <input id="email" type="email" placeholder="Correo opcional" />
+            <select id="paymentMethod">
+              <option value="cash">Efectivo</option>
+              <option value="qr">QR demo</option>
+              <option value="transfer">Transferencia</option>
+            </select>
+            <div class="cart-list" id="cartList"></div>
+            <div class="totals">
+              <div><span>Productos</span><span id="itemsCount">0</span></div>
+              <div><span>Total</span><span id="cartTotal">Bs 0,00</span></div>
+            </div>
+            <button type="submit">Registrar venta y generar nota</button>
+          </form>
+          <div class="result-card" id="saleResult"></div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const money = new Intl.NumberFormat("es-BO", { style: "currency", currency: "BOB" });
+      const state = { products: [], cart: new Map() };
+      const nodes = {
+        products: document.querySelector("#products"),
+        productSearch: document.querySelector("#productSearch"),
+        sortSelect: document.querySelector("#sortSelect"),
+        cartList: document.querySelector("#cartList"),
+        cartTotal: document.querySelector("#cartTotal"),
+        itemsCount: document.querySelector("#itemsCount"),
+        form: document.querySelector("#localSaleForm"),
+        fullName: document.querySelector("#fullName"),
+        phone: document.querySelector("#phone"),
+        email: document.querySelector("#email"),
+        paymentMethod: document.querySelector("#paymentMethod"),
+        saleResult: document.querySelector("#saleResult"),
+        saleCodeInput: document.querySelector("#saleCodeInput"),
+        verifyButton: document.querySelector("#verifyButton"),
+        verifyResult: document.querySelector("#verifyResult"),
+        toast: document.querySelector("#toast"),
+      };
+
+      async function loadProducts() {
+        const products = await fetch("/api/products/").then((response) => response.json());
+        state.products = Array.isArray(products) ? products : products.results;
+        renderProducts();
+        renderCart();
+      }
+
+      function filteredProducts() {
+        const search = nodes.productSearch.value.trim().toLowerCase();
+        const products = state.products.filter((product) => {
+          const haystack = `${product.code} ${product.name} ${product.provider_brand}`.toLowerCase();
+          return product.active && product.stock_total > 0 && (!search || haystack.includes(search));
+        });
+        products.sort((a, b) => {
+          if (nodes.sortSelect.value === "price") return Number(b.price) - Number(a.price);
+          if (nodes.sortSelect.value === "name") return a.name.localeCompare(b.name);
+          return b.stock_total - a.stock_total;
+        });
+        return products;
+      }
+
+      function renderProducts() {
+        const products = filteredProducts().slice(0, 80);
+        nodes.products.innerHTML = products.length ? products.map((product) => `
+          <article class="product">
+            <strong>${escapeHtml(product.name)}</strong>
+            <small>${escapeHtml(product.code)} | ${escapeHtml(product.provider_brand)} | Stock ${product.stock_total}</small>
+            <div class="product-row"><span class="price">${money.format(Number(product.price))}</span><button type="button" onclick="addToCart(${product.id})">Agregar</button></div>
+          </article>
+        `).join("") : '<p class="muted">No hay productos con esos filtros.</p>';
+      }
+
+      function addToCart(productId) {
+        const product = state.products.find((item) => item.id === productId);
+        const current = state.cart.get(productId) || { product, quantity: 0, warranty: false };
+        if (current.quantity >= product.stock_total) return showToast("No hay mas stock disponible.", true);
+        current.quantity += 1;
+        state.cart.set(productId, current);
+        renderCart();
+      }
+
+      function updateQuantity(productId, delta) {
+        const current = state.cart.get(productId);
+        if (!current) return;
+        current.quantity += delta;
+        if (current.quantity <= 0) state.cart.delete(productId);
+        else state.cart.set(productId, current);
+        renderCart();
+      }
+
+      function setItemWarranty(productId, selected) {
+        const current = state.cart.get(productId);
+        if (!current) return;
+        current.warranty = selected && warrantyEligible(current.product);
+        state.cart.set(productId, current);
+        renderCart();
+      }
+
+      function warrantyEligible(product) { return Number(product.price) > 500; }
+      function warrantyUnitPrice(product) { return warrantyEligible(product) ? Number(product.price) * 0.10 : 0; }
+      function cartLineTotal(item) {
+        return (Number(item.product.price) + (item.warranty ? warrantyUnitPrice(item.product) : 0)) * item.quantity;
+      }
+      function warrantySelector(product, selected) {
+        if (!warrantyEligible(product)) return "";
+        return `
+          <div class="warranty-choice">
+            <button type="button" class="${!selected ? "active" : ""}" onclick="setItemWarranty(${product.id}, false)">Sin garantia</button>
+            <button type="button" class="${selected ? "active" : ""}" onclick="setItemWarranty(${product.id}, true)">Con garantia</button>
+          </div>
+          <span class="warranty-note">Garantia extendida opcional: +${money.format(warrantyUnitPrice(product))} por unidad.</span>
+        `;
+      }
+
+      function renderCart() {
+        const items = [...state.cart.values()];
+        const total = items.reduce((sum, item) => sum + cartLineTotal(item), 0);
+        const units = items.reduce((sum, item) => sum + item.quantity, 0);
+        nodes.itemsCount.textContent = units;
+        nodes.cartTotal.textContent = money.format(total);
+        nodes.cartList.innerHTML = items.length ? items.map(({ product, quantity, warranty }) => `
+          <div class="cart-item">
+            <strong>${escapeHtml(product.name)}</strong>
+            <div class="cart-row">
+              <span>${money.format((Number(product.price) + (warranty ? warrantyUnitPrice(product) : 0)) * quantity)}</span>
+              <span class="qty"><button type="button" onclick="updateQuantity(${product.id}, -1)">-</button>${quantity}<button type="button" onclick="updateQuantity(${product.id}, 1)">+</button></span>
+            </div>
+            ${warrantySelector(product, warranty)}
+          </div>
+        `).join("") : '<p class="muted">Agrega productos a la venta.</p>';
+      }
+
+      async function submitLocalSale(event) {
+        event.preventDefault();
+        const items = [...state.cart.values()].map(({ product, quantity, warranty }) => ({
+          product_id: product.id,
+          quantity,
+          warranty_selected: warranty && warrantyEligible(product),
+        }));
+        if (!items.length) return showToast("Agrega productos antes de registrar.", true);
+        const payload = {
+          full_name: nodes.fullName.value.trim(),
+          phone: nodes.phone.value.trim(),
+          email: nodes.email.value.trim(),
+          payment_method: nodes.paymentMethod.value,
+          items,
+        };
+        try {
+          const response = await fetch("/api/seller/local-sales/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(readApiError(data));
+          state.cart.clear();
+          nodes.form.reset();
+          renderSaleResult(data);
+          await loadProducts();
+          showToast(`Venta ${data.sale_code} registrada.`);
+        } catch (error) {
+          showToast(error.message || "No se pudo registrar la venta.", true);
+        }
+      }
+
+      function renderSaleResult(order) {
+        nodes.saleResult.classList.add("open");
+        nodes.saleResult.innerHTML = `
+          <span class="status">Pago confirmado</span>
+          <span class="code">${escapeHtml(order.sale_code)}</span>
+          <span>${escapeHtml(order.customer.full_name)} | ${money.format(Number(order.total))}</span>
+          <a class="secondary-button" href="/api/orders/${order.id}/receipt.pdf">Descargar comprobante</a>
+        `;
+      }
+
+      async function verifyOrder() {
+        const saleCode = nodes.saleCodeInput.value.trim().toUpperCase();
+        if (!saleCode) return showToast("Ingresa el codigo de nota.", true);
+        try {
+          const response = await fetch(`/api/seller/orders/by-code/?sale_code=${encodeURIComponent(saleCode)}`);
+          const order = await response.json();
+          if (!response.ok) throw new Error(readApiError(order));
+          nodes.verifyResult.innerHTML = `
+            <div class="result-card open">
+              <span class="status">${statusLabel(order.status)} | Pago ${order.payment ? statusLabel(order.payment.status) : "sin pago"}</span>
+              <span class="code">${escapeHtml(order.sale_code)}</span>
+              <span>${escapeHtml(order.customer.full_name)} | ${escapeHtml(order.customer.phone)}</span>
+              <span>${order.fulfillment_method === "delivery" ? "Delivery" : "Recojo local"} | ${money.format(Number(order.total))}</span>
+              <div class="items">${order.items.map((item) => `<div class="item-line"><span>${escapeHtml(item.product_name)} x ${item.quantity}${item.warranty_selected ? ` | garantia ${money.format(Number(item.warranty_total || 0))}` : ""}</span><strong>${money.format(Number(item.line_total))}</strong></div>`).join("")}</div>
+              ${order.payment && order.payment.status === "confirmed" ? `<a class="secondary-button" href="/api/orders/${order.id}/receipt.pdf">Descargar comprobante</a>` : ""}
+              ${order.payment && order.payment.status === "confirmed" && order.status !== "delivered" ? `<button type="button" onclick="markDelivered(${order.id})">Marcar entregado</button>` : ""}
+            </div>
+          `;
+        } catch (error) {
+          nodes.verifyResult.innerHTML = "";
+          showToast(error.message || "No se pudo verificar la nota.", true);
+        }
+      }
+
+      function statusLabel(status) {
+        const labels = { pending_payment:"Pendiente", confirmed:"Confirmado", preparing:"Preparacion", delivered:"Entregado", cancelled:"Cancelado", pending:"Pendiente", submitted:"En revision", rejected:"Rechazado" };
+        return labels[status] || status;
+      }
+
+      async function markDelivered(orderId) {
+        try {
+          const response = await fetch(`/api/seller/orders/${orderId}/mark-delivered/`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(readApiError(data));
+          showToast(`Pedido ${data.sale_code} marcado como entregado.`);
+          nodes.saleCodeInput.value = data.sale_code;
+          await verifyOrder();
+        } catch (error) {
+          showToast(error.message || "No se pudo marcar entregado.", true);
+        }
+      }
+
+      function readApiError(data) {
+        if (data.detail) return data.detail;
+        const firstKey = Object.keys(data)[0];
+        if (!firstKey) return "Error de validacion.";
+        const value = data[firstKey];
+        return Array.isArray(value) ? value.join(" ") : String(value);
+      }
+
+      function showToast(text, isError = false) {
+        nodes.toast.textContent = text;
+        nodes.toast.className = isError ? "toast error show" : "toast show";
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => nodes.toast.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+      }
+
+      nodes.productSearch.addEventListener("input", renderProducts);
+      nodes.sortSelect.addEventListener("input", renderProducts);
+      nodes.form.addEventListener("submit", submitLocalSale);
+      nodes.verifyButton.addEventListener("click", verifyOrder);
+      nodes.saleCodeInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); verifyOrder(); } });
+      loadProducts();
+    </script>
+  </body>
+</html>

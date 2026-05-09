@@ -1,0 +1,61 @@
+<template id="{{ prefix }}{{ order.id }}">
+  <div class="detail-grid">
+    <div class="detail-box"><span>Nota</span><strong>{{ order.sale_code|default:"Sin codigo" }}</strong></div>
+    <div class="detail-box"><span>Cliente</span><strong>{{ order.customer.full_name }}</strong></div>
+    <div class="detail-box"><span>Telefono</span><strong>{{ order.customer.phone }}</strong></div>
+    <div class="detail-box"><span>Email</span><strong>{{ order.customer.email|default:"-" }}</strong></div>
+    <div class="detail-box"><span>Canal</span><strong>{{ order.get_channel_display }}</strong></div>
+    <div class="detail-box"><span>Vendedor</span><strong>{{ order.seller.username|default:"Web" }}</strong></div>
+    <div class="detail-box"><span>Estado pedido</span><strong>{{ order.get_status_display }}</strong></div>
+    <div class="detail-box"><span>Pago</span><strong>{{ order.payment.get_status_display }}</strong></div>
+    <div class="detail-box"><span>Referencia</span><strong>{{ order.payment.qr_reference|default:"-" }}</strong></div>
+    <div class="detail-box"><span>Comprobante</span><strong>{% if order.payment.proof_file %}<a href="{{ order.payment.proof_file.url }}" target="_blank">Ver archivo</a>{% else %}-{% endif %}</strong></div>
+    <div class="detail-box"><span>Subtotal</span><strong>Bs {{ order.subtotal }}</strong></div>
+    <div class="detail-box"><span>Delivery</span><strong>Bs {{ order.delivery_fee }}</strong></div>
+    <div class="detail-box"><span>Total</span><strong>Bs {{ order.total }}</strong></div>
+  </div>
+
+  {% if order.fulfillment_method == "delivery" %}
+    <div class="detail-box">
+      <span>Entrega delivery</span>
+      <strong>{{ order.delivery_place_name|default:order.delivery_address }}</strong>
+      <p class="muted">{{ order.delivery_address }}</p>
+      <p class="muted">Horario: {{ order.delivery_scheduled_at|date:"d/m/Y H:i" }} | Distancia: {{ order.delivery_distance_km }} km</p>
+    </div>
+  {% else %}
+    <div class="detail-box">
+      <span>Entrega</span>
+      <strong>Recojo en local</strong>
+      <p class="muted">El cliente presenta el codigo de nota de venta en caja.</p>
+    </div>
+  {% endif %}
+
+  {% if order.note %}
+    <div class="detail-box"><span>Nota interna</span><strong>{{ order.note }}</strong></div>
+  {% endif %}
+
+  <div>
+    <h3 style="margin:0 0 8px;">Productos vendidos</h3>
+    <table>
+      <thead><tr><th>Codigo</th><th>Producto</th><th>Cantidad</th><th>Unitario</th><th>Garantia</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product.code }}</td>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>Bs {{ item.unit_price }}</td>
+            <td>{% if item.warranty_selected %}Bs {{ item.warranty_total }}{% else %}-{% endif %}</td>
+            <td>Bs {{ item.line_total }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    {% if order.payment.status == "confirmed" %}
+      <a class="button-link secondary" href="/api/orders/{{ order.id }}/receipt.pdf">Descargar comprobante</a>
+    {% endif %}
+  </div>
+</template>

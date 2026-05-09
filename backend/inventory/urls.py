@@ -1,0 +1,71 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from inventory.views import (
+    ImportBatchViewSet,
+    OrderViewSet,
+    ProductViewSet,
+    admin_delivery_labels,
+    admin_pending_payments,
+    admin_product_detail,
+    admin_product_stock,
+    admin_products,
+    admin_review_payment,
+    admin_seller_reset_password,
+    admin_sellers,
+    business_summary,
+    create_order_view,
+    delivery_config,
+    delivery_quote,
+    delivery_slots,
+    import_inventory_excel_view,
+    inventory_summary,
+    local_sale_view,
+    mobile_config,
+    mobile_login,
+    mobile_logout,
+    mobile_me,
+    mobile_profile,
+    mobile_register,
+    order_receipt_pdf,
+    seller_order_by_code,
+    seller_mark_order_delivered,
+    simulate_order_payment,
+    submit_order_payment_proof,
+)
+
+router = DefaultRouter()
+router.register("products", ProductViewSet, basename="products")
+router.register("imports", ImportBatchViewSet, basename="imports")
+router.register("orders", OrderViewSet, basename="orders")
+
+urlpatterns = [
+    path("auth/login/", mobile_login, name="mobile-login"),
+    path("auth/register/", mobile_register, name="mobile-register"),
+    path("auth/me/", mobile_me, name="mobile-me"),
+    path("auth/profile/", mobile_profile, name="mobile-profile"),
+    path("auth/logout/", mobile_logout, name="mobile-logout"),
+    path("mobile/config/", mobile_config, name="mobile-config"),
+    path("orders/create/", create_order_view, name="create-order"),
+    path("orders/<int:order_id>/simulate-payment/", simulate_order_payment, name="simulate-order-payment"),
+    path("orders/<int:order_id>/payment-proof/", submit_order_payment_proof, name="submit-order-payment-proof"),
+    path("orders/<int:order_id>/receipt.pdf", order_receipt_pdf, name="order-receipt-pdf"),
+    path("seller/local-sales/", local_sale_view, name="seller-local-sale"),
+    path("seller/orders/by-code/", seller_order_by_code, name="seller-order-by-code"),
+    path("seller/orders/<int:order_id>/mark-delivered/", seller_mark_order_delivered, name="seller-mark-order-delivered"),
+    path("delivery/config/", delivery_config, name="delivery-config"),
+    path("delivery/quote/", delivery_quote, name="delivery-quote"),
+    path("delivery/slots/", delivery_slots, name="delivery-slots"),
+    path("admin/products/", admin_products, name="admin-products"),
+    path("admin/products/<int:product_id>/", admin_product_detail, name="admin-product-detail"),
+    path("admin/products/<int:product_id>/stock/", admin_product_stock, name="admin-product-stock"),
+    path("admin/sellers/", admin_sellers, name="admin-sellers"),
+    path("admin/sellers/<int:user_id>/reset-password/", admin_seller_reset_password, name="admin-seller-reset-password"),
+    path("admin/payments/pending/", admin_pending_payments, name="admin-pending-payments"),
+    path("admin/payments/<int:payment_id>/review/", admin_review_payment, name="admin-review-payment"),
+    path("admin/reports/delivery-labels/", admin_delivery_labels, name="admin-delivery-labels"),
+    path("admin/imports/inventory-excel/", import_inventory_excel_view, name="import-inventory-excel"),
+    path("inventory/summary/", inventory_summary, name="inventory-summary"),
+    path("business/summary/", business_summary, name="business-summary"),
+    path("", include(router.urls)),
+]

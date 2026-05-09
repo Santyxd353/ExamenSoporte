@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Iniciar sesion</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --secondary-2:#f4eadc; --paper:#fbf8f1; --line:rgba(25,40,29,.16); --muted:#687268; }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(135deg, rgba(25,40,29,.94), rgba(25,40,29,.72)), url("https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1400&q=80"); background-size:cover; color:#162019; font-family:Inter,"Segoe UI",Arial,sans-serif; }
+      .card { width:min(460px, calc(100% - 32px)); border:1px solid rgba(223,200,169,.35); border-radius:8px; background:#fff; box-shadow:0 22px 80px rgba(0,0,0,.24); overflow:hidden; }
+      .head { padding:22px; background:var(--primary); color:var(--secondary-2); }
+      .head strong { display:block; color:var(--secondary); font-size:1.8rem; }
+      form { display:grid; gap:12px; padding:22px; }
+      input { min-height:44px; border:1px solid var(--line); border-radius:8px; padding:0 12px; font:inherit; }
+      button, a.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; border-radius:8px; background:var(--primary); color:var(--secondary-2); font-weight:900; text-decoration:none; cursor:pointer; }
+      .links { display:grid; gap:10px; padding:0 22px 22px; }
+      .muted { color:var(--muted); }
+      .msg { margin:0; border-radius:8px; padding:10px 12px; background:#fde8e4; color:#8f2f24; font-weight:800; }
+    </style>
+  </head>
+  <body>
+    <section class="card">
+      <div class="head"><strong>TUMOMITO</strong><span>Inicia sesion para comprar y ver tus pedidos.</span></div>
+      <form method="post">
+        {% csrf_token %}
+        {% for message in messages %}<p class="msg">{{ message }}</p>{% endfor %}
+        <input name="username" type="text" placeholder="Usuario" required />
+        <input name="password" type="password" placeholder="Contrasena" required />
+        <button type="submit">Ingresar</button>
+      </form>
+      <div class="links">
+        <a class="button" href="/cuenta/registro/">Crear cuenta</a>
+        <a class="muted" href="/tienda/">Volver a la tienda</a>
+      </div>
+    </section>
+  </body>
+</html>

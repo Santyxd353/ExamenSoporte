@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Panel administrador</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --paper:#fbf8f1; --ink:#172019; --muted:#687268; --line:rgba(25,40,29,.16); --success:#126b46; --danger:#8f2f24; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+      input,select,button { font:inherit; }
+      header { background:var(--primary); color:#f4eadc; }
+      .container { width:min(1320px, calc(100% - 32px)); margin:0 auto; }
+      .bar { min-height:78px; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+      .brand { font-weight:900; }
+      nav { display:flex; gap:10px; flex-wrap:wrap; }
+      nav a { display:inline-flex; align-items:center; min-height:40px; border:1px solid rgba(223,200,169,.3); border-radius:8px; padding:0 13px; color:#f4eadc; text-decoration:none; font-weight:800; }
+      .hero { padding:28px 0 34px; }
+      .hero h1 { margin:0; font-size:clamp(2rem,4vw,3.7rem); }
+      main { padding:22px 0 54px; }
+      .stats,.grid,.forms { display:grid; gap:14px; }
+      .stats { grid-template-columns:repeat(5,minmax(0,1fr)); margin-bottom:16px; }
+      .stat,.panel,.card { border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 16px 42px rgba(25,40,29,.1); }
+      .stat { padding:16px; }
+      .stat span,.muted { color:var(--muted); }
+      .stat strong { display:block; margin-top:8px; color:var(--primary); font-size:1.45rem; }
+      .grid { grid-template-columns:1fr 1fr; align-items:start; }
+      .panel { padding:16px; }
+      .panel h2 { margin:0 0 12px; }
+      .admin-tabs { position:sticky; top:0; z-index:5; display:flex; gap:10px; flex-wrap:wrap; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 16px 42px rgba(25,40,29,.1); margin-bottom:14px; padding:10px; }
+      .tab-button { min-height:40px; border:1px solid var(--line); background:white; color:var(--primary); }
+      .tab-button.active { background:var(--primary); color:#f4eadc; }
+      .tab-section { display:none; }
+      .tab-section.active { display:block; }
+      .forms { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      form { display:grid; gap:9px; }
+      input,select { width:100%; min-height:42px; border:1px solid var(--line); border-radius:8px; padding:0 11px; }
+      button,.button-link { min-height:42px; border:0; border-radius:8px; background:var(--primary); color:#f4eadc; padding:0 13px; font-weight:900; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+      .secondary { border:1px solid var(--line); background:white; color:var(--primary); }
+      table { width:100%; border-collapse:collapse; font-size:.9rem; }
+      th,td { border-bottom:1px solid var(--line); padding:9px; text-align:left; vertical-align:top; }
+      th { background:#eef1eb; color:var(--primary); font-size:.76rem; text-transform:uppercase; }
+      tr.clickable { cursor:pointer; }
+      tr.clickable:hover { background:#fff8ec; }
+      .scroll { max-height:420px; overflow:auto; }
+      .actions { display:flex; gap:8px; flex-wrap:wrap; }
+      .danger { background:var(--danger); color:white; }
+      .proof-link { color:var(--primary); font-weight:900; }
+      .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; margin-bottom:12px; }
+      .detail-modal { position:fixed; inset:0; z-index:30; display:none; place-items:center; background:rgba(25,40,29,.68); padding:18px; }
+      .detail-modal.open { display:grid; }
+      .detail-card { width:min(760px,100%); max-height:calc(100vh - 36px); overflow:auto; border-radius:8px; background:white; box-shadow:0 24px 80px rgba(0,0,0,.25); }
+      .detail-head { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px; background:var(--primary); color:#f4eadc; }
+      .detail-head h2 { margin:0; }
+      .detail-body { padding:16px; display:grid; gap:12px; }
+      .detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+      .detail-box { border:1px solid var(--line); border-radius:8px; padding:10px; background:#fffdf9; }
+      .detail-box span { display:block; color:var(--muted); font-size:.78rem; font-weight:800; }
+      .detail-box strong { display:block; margin-top:4px; }
+      .toast { position:fixed; right:18px; bottom:18px; display:none; max-width:360px; padding:14px 16px; border-radius:8px; background:var(--primary); color:#f4eadc; font-weight:800; }
+      .toast.show { display:block; }
+      .toast.error { background:var(--danger); }
+      @media (max-width:980px){ .stats,.grid,.forms,.toolbar,.detail-grid{grid-template-columns:1fr;} .bar{align-items:flex-start; flex-direction:column; padding:16px 0;} }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand">TUMOMITO Administrador</div>
+        <nav>
+          <a href="/">Dashboard</a>
+          <a href="/tienda/">Tienda</a>
+          <a href="/admin/">Admin</a>
+          <a href="/cuenta/logout/">Salir</a>
+        </nav>
+      </div>
+      <section class="container hero">
+        <h1>Gestion comercial, inventario y equipo.</h1>
+      </section>
+    </header>
+
+    <main class="container">
+      <section class="stats">
+        <div class="stat"><span>Ventas pagadas</span><strong>Bs {{ sales_total }}</strong></div>
+        <div class="stat"><span>Pedidos</span><strong>{{ orders_count }}</strong></div>
+        <div class="stat"><span>Ticket promedio</span><strong>Bs {{ average_ticket|floatformat:2 }}</strong></div>
+        <div class="stat"><span>Delivery pagado</span><strong>{{ delivery_count }}</strong></div>
+        <div class="stat"><span>Proyeccion semanal</span><strong>Bs {{ projected_week|floatformat:2 }}</strong></div>
+      </section>
+
+      <section class="admin-tabs" aria-label="Secciones del panel">
+        <button class="tab-button" type="button" data-tab="users">Crear usuario</button>
+        <button class="tab-button" type="button" data-tab="stock">Stock de productos</button>
+        <button class="tab-button active" type="button" data-tab="sales">Ventas</button>
+        <button class="tab-button" type="button" data-tab="payments">Pagos pendientes</button>
+        <button class="tab-button" type="button" data-tab="delivery">Delivery</button>
+      </section>
+
+      <section class="tab-section" id="tab-users">
+        <section class="panel">
+          <h2>Crear usuario vendedor</h2>
+          <div class="grid">
+            <form id="sellerForm">
+              <input id="sellerName" placeholder="Nombre vendedor" required />
+              <input id="sellerUsername" placeholder="Usuario" required />
+              <input id="sellerEmail" type="email" placeholder="Correo opcional" />
+              <input id="sellerPassword" placeholder="Contrasena temporal" required />
+              <button type="submit">Crear vendedor</button>
+            </form>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Usuario</th><th>Nombre</th><th>Email</th></tr></thead>
+                <tbody id="sellerBody">
+                  {% for seller in sellers %}<tr><td>{{ seller.username }}</td><td>{{ seller.first_name }}</td><td>{{ seller.email }}</td></tr>{% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-section" id="tab-stock">
+        <section class="panel">
+          <div class="toolbar">
+            <h2 style="margin:0;">Stock de productos</h2>
+            <input id="productSearch" placeholder="Buscar producto, codigo o proveedor" />
+          </div>
+          <section class="panel" style="box-shadow:none; margin-bottom:14px;">
+            <h2>Producto nuevo</h2>
+            <form class="forms" id="productForm">
+              <input id="productCode" placeholder="Codigo" required />
+              <input id="productName" placeholder="Nombre producto" required />
+              <input id="productProvider" placeholder="Proveedor / marca" required />
+              <input id="productCategory" placeholder="Categoria" />
+              <input id="productPrice" type="number" min="0" step="0.01" placeholder="Precio" required />
+              <button type="submit">Crear producto</button>
+            </form>
+          </section>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Codigo</th><th>Producto</th><th>Proveedor</th><th>Stock</th><th>Precio</th><th>Acciones</th></tr></thead>
+              <tbody id="productBody">
+                {% for product in products %}
+                  <tr data-search="{{ product.code }} {{ product.name }} {{ product.provider_brand }}">
+                    <td>{{ product.code }}</td><td>{{ product.name }}</td><td>{{ product.provider_brand }}</td><td>{{ product.stock_total }}</td><td>Bs {{ product.price }}</td>
+                    <td>
+                      <div class="actions">
+                        <input id="qty-{{ product.id }}" type="number" placeholder="+/-" style="width:92px;" />
+                        <button type="button" onclick="adjustStock({{ product.id }})">Ajustar</button>
+                        <button class="secondary" type="button" onclick="deactivateProduct({{ product.id }})">Desactivar</button>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-section active" id="tab-sales">
+        <section class="panel">
+          <div class="toolbar">
+            <h2 style="margin:0;">Ventas recientes por vendedor</h2>
+            <input id="salesSearch" placeholder="Buscar por nota, cliente, telefono, vendedor o pago" />
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Nota</th><th>Cliente</th><th>Canal</th><th>Vendedor</th><th>Pago</th><th>Total</th></tr></thead>
+              <tbody id="salesBody">
+                {% for order in recent_orders %}
+                  <tr class="clickable" onclick="openOrderDetail('order-detail-{{ order.id }}')" data-search="{{ order.sale_code }} {{ order.customer.full_name }} {{ order.customer.phone }} {{ order.seller.username|default:'Web' }} {{ order.payment.get_status_display }} {{ order.get_channel_display }}">
+                    <td>{{ order.sale_code }}</td><td>{{ order.customer.full_name }}</td><td>{{ order.get_channel_display }}</td><td>{{ order.seller.username|default:"Web" }}</td><td>{{ order.payment.get_status_display }}</td><td>Bs {{ order.total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-section" id="tab-payments">
+        <section class="panel">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin:0;">Pagos pendientes por QR</h2>
+              <span class="muted">Comprobantes enviados por clientes. Validacion maxima prometida: 24 horas.</span>
+            </div>
+            <input id="paymentSearch" placeholder="Buscar nota, cliente, telefono o referencia" />
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Nota</th><th>Cliente</th><th>Enviado</th><th>Total</th><th>Referencia</th><th>Comprobante</th><th>Acciones</th></tr></thead>
+              <tbody id="paymentBody">
+                {% for payment in pending_payments %}
+                  <tr data-search="{{ payment.order.sale_code }} {{ payment.order.customer.full_name }} {{ payment.order.customer.phone }} {{ payment.proof_reference }} {{ payment.qr_reference }}">
+                    <td>{{ payment.order.sale_code }}</td>
+                    <td>{{ payment.order.customer.full_name }}<br><span class="muted">{{ payment.order.customer.phone }}</span></td>
+                    <td>{{ payment.submitted_at|date:"d/m/Y H:i" }}</td>
+                    <td>Bs {{ payment.amount }}</td>
+                    <td>{{ payment.proof_reference|default:payment.qr_reference }}</td>
+                    <td>
+                      {% if payment.proof_file %}
+                        <a class="proof-link" href="{{ payment.proof_file.url }}" target="_blank">Ver comprobante</a>
+                      {% else %}
+                        <span class="muted">Sin archivo</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="actions">
+                        <button type="button" onclick="reviewPayment({{ payment.id }}, 'confirm')">Aprobar</button>
+                        <button class="danger" type="button" onclick="reviewPayment({{ payment.id }}, 'reject')">Rechazar</button>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="7"><span class="muted">No hay comprobantes pendientes de revision.</span></td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-section" id="tab-delivery">
+        <section class="panel">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin:0;">Pedidos delivery</h2>
+              <span class="muted">Pedidos solicitados con envio a domicilio.</span>
+            </div>
+            <div class="actions">
+              <input id="deliverySearch" placeholder="Buscar delivery" />
+              <a class="button-link secondary" href="/api/admin/reports/delivery-labels/" target="_blank">Imprimir etiquetas</a>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Nota</th><th>Cliente</th><th>Telefono</th><th>Horario</th><th>Pago</th><th>Total</th></tr></thead>
+              <tbody id="deliveryBody">
+                {% for order in delivery_orders %}
+                  <tr class="clickable" onclick="openOrderDetail('delivery-detail-{{ order.id }}')" data-search="{{ order.sale_code }} {{ order.customer.full_name }} {{ order.customer.phone }} {{ order.delivery_place_name }} {{ order.delivery_address }} {{ order.payment.get_status_display }}">
+                    <td>{{ order.sale_code }}</td><td>{{ order.customer.full_name }}</td><td>{{ order.customer.phone }}</td><td>{{ order.delivery_scheduled_at|date:"d/m/Y H:i" }}</td><td>{{ order.payment.get_status_display }}</td><td>Bs {{ order.total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      {% for order in recent_orders %}
+        {% include "inventory/partials/order_detail_template.html" with order=order prefix="order-detail-" %}
+      {% endfor %}
+      {% for order in delivery_orders %}
+        {% include "inventory/partials/order_detail_template.html" with order=order prefix="delivery-detail-" %}
+      {% endfor %}
+    </main>
+    <section class="detail-modal" id="orderDetailModal" aria-hidden="true">
+      <article class="detail-card">
+        <div class="detail-head">
+          <h2>Detalle de venta</h2>
+          <button class="secondary" id="closeDetailButton" type="button">Cerrar</button>
+        </div>
+        <div class="detail-body" id="orderDetailBody"></div>
+      </article>
+    </section>
+    <div class="toast" id="toast"></div>
+    <script>
+      const nodes = {
+        sellerForm:document.querySelector("#sellerForm"), sellerName:document.querySelector("#sellerName"), sellerUsername:document.querySelector("#sellerUsername"), sellerEmail:document.querySelector("#sellerEmail"), sellerPassword:document.querySelector("#sellerPassword"), sellerBody:document.querySelector("#sellerBody"),
+        productForm:document.querySelector("#productForm"), productCode:document.querySelector("#productCode"), productName:document.querySelector("#productName"), productProvider:document.querySelector("#productProvider"), productCategory:document.querySelector("#productCategory"), productPrice:document.querySelector("#productPrice"),
+        productSearch:document.querySelector("#productSearch"), productBody:document.querySelector("#productBody"),
+        salesSearch:document.querySelector("#salesSearch"), salesBody:document.querySelector("#salesBody"), deliverySearch:document.querySelector("#deliverySearch"), deliveryBody:document.querySelector("#deliveryBody"),
+        paymentSearch:document.querySelector("#paymentSearch"), paymentBody:document.querySelector("#paymentBody"),
+        detailModal:document.querySelector("#orderDetailModal"), detailBody:document.querySelector("#orderDetailBody"), closeDetailButton:document.querySelector("#closeDetailButton"),
+        toast:document.querySelector("#toast")
+      };
+      async function createSeller(event) {
+        event.preventDefault();
+        const payload = { full_name:nodes.sellerName.value.trim(), username:nodes.sellerUsername.value.trim(), email:nodes.sellerEmail.value.trim(), password:nodes.sellerPassword.value.trim() };
+        const data = await postJson("/api/admin/sellers/", payload);
+        nodes.sellerBody.insertAdjacentHTML("afterbegin", `<tr><td>${escapeHtml(data.username)}</td><td>${escapeHtml(data.full_name)}</td><td>${escapeHtml(data.email || "")}</td></tr>`);
+        nodes.sellerForm.reset();
+        showToast("Vendedor creado.");
+      }
+      async function createProduct(event) {
+        event.preventDefault();
+        await postJson("/api/admin/products/", { code:nodes.productCode.value.trim(), name:nodes.productName.value.trim(), provider_brand:nodes.productProvider.value.trim(), category:nodes.productCategory.value.trim(), price:nodes.productPrice.value, active:true });
+        showToast("Producto creado. Recarga el panel para verlo en la lista.");
+        nodes.productForm.reset();
+      }
+      async function adjustStock(productId) {
+        const input = document.querySelector(`#qty-${productId}`);
+        const quantity = Number(input.value);
+        if (!quantity) return showToast("Ingresa una cantidad distinta de cero.", true);
+        await postJson(`/api/admin/products/${productId}/stock/`, { quantity, note:"Ajuste desde panel administrador" });
+        showToast("Stock actualizado. Recarga el panel para ver el nuevo saldo.");
+        input.value = "";
+      }
+      async function deactivateProduct(productId) {
+        await fetch(`/api/admin/products/${productId}/`, { method:"PATCH", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ active:false }) });
+        showToast("Producto desactivado.");
+      }
+      async function reviewPayment(paymentId, action) {
+        const note = action === "reject" ? prompt("Motivo del rechazo", "Comprobante no coincide con el monto o no es legible.") : "";
+        if (action === "reject" && note === null) return;
+        await postJson(`/api/admin/payments/${paymentId}/review/`, { action, note: note || "" });
+        showToast(action === "confirm" ? "Pago confirmado. La nota de venta ya esta habilitada." : "Pago rechazado. El cliente podra reenviar comprobante.");
+        window.location.reload();
+      }
+      async function postJson(url, payload) {
+        const response = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "No se pudo completar la accion.");
+        return data;
+      }
+      function filterRows() {
+        const search = nodes.productSearch.value.trim().toLowerCase();
+        [...nodes.productBody.querySelectorAll("tr")].forEach((row) => { row.style.display = row.dataset.search.toLowerCase().includes(search) ? "" : "none"; });
+      }
+      function filterTable(input, body) {
+        const search = input.value.trim().toLowerCase();
+        [...body.querySelectorAll("tr")].forEach((row) => {
+          const haystack = (row.dataset.search || row.textContent || "").toLowerCase();
+          row.style.display = haystack.includes(search) ? "" : "none";
+        });
+      }
+      function openTab(tab) {
+        document.querySelectorAll(".tab-button").forEach((button) => button.classList.toggle("active", button.dataset.tab === tab));
+        document.querySelectorAll(".tab-section").forEach((section) => section.classList.toggle("active", section.id === `tab-${tab}`));
+      }
+      function openOrderDetail(templateId) {
+        const template = document.getElementById(templateId);
+        if (!template) return;
+        nodes.detailBody.innerHTML = template.innerHTML;
+        nodes.detailModal.classList.add("open");
+        nodes.detailModal.setAttribute("aria-hidden", "false");
+      }
+      function closeOrderDetail() {
+        nodes.detailModal.classList.remove("open");
+        nodes.detailModal.setAttribute("aria-hidden", "true");
+        nodes.detailBody.innerHTML = "";
+      }
+      function showToast(text, isError=false) { nodes.toast.textContent=text; nodes.toast.className=isError ? "toast error show" : "toast show"; clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>nodes.toast.classList.remove("show"),2600); }
+      function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+      nodes.sellerForm.addEventListener("submit", (event) => createSeller(event).catch((error)=>showToast(error.message,true)));
+      nodes.productForm.addEventListener("submit", (event) => createProduct(event).catch((error)=>showToast(error.message,true)));
+      nodes.productSearch.addEventListener("input", filterRows);
+      nodes.salesSearch.addEventListener("input", () => filterTable(nodes.salesSearch, nodes.salesBody));
+      nodes.paymentSearch.addEventListener("input", () => filterTable(nodes.paymentSearch, nodes.paymentBody));
+      nodes.deliverySearch.addEventListener("input", () => filterTable(nodes.deliverySearch, nodes.deliveryBody));
+      nodes.closeDetailButton.addEventListener("click", closeOrderDetail);
+      nodes.detailModal.addEventListener("click", (event) => { if (event.target === nodes.detailModal) closeOrderDetail(); });
+      document.querySelectorAll(".tab-button").forEach((button) => button.addEventListener("click", () => openTab(button.dataset.tab)));
+    </script>
+  </body>
+</html>

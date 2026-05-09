@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Stock</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --paper:#fbf8f1; --ink:#172019; --muted:#687268; --line:rgba(25,40,29,.16); --success:#126b46; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+      header { background:var(--primary); color:#f4eadc; }
+      .container { width:min(1240px, calc(100% - 32px)); margin:0 auto; }
+      .bar { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+      .brand { font-weight:900; }
+      nav { display:flex; gap:10px; flex-wrap:wrap; }
+      nav a { display:inline-flex; align-items:center; min-height:40px; border:1px solid rgba(223,200,169,.3); border-radius:8px; padding:0 13px; color:#f4eadc; text-decoration:none; font-weight:800; }
+      .hero { padding:24px 0 32px; }
+      .hero h1 { margin:0; font-size:clamp(2rem,4vw,3.4rem); }
+      main { padding:22px 0 50px; }
+      .panel { border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 16px 42px rgba(25,40,29,.1); padding:16px; }
+      .filters { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:10px; margin-bottom:14px; }
+      input,select { width:100%; min-height:44px; border:1px solid var(--line); border-radius:8px; padding:0 12px; font:inherit; }
+      table { width:100%; border-collapse:collapse; }
+      th,td { border-bottom:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+      th { background:#eef1eb; color:var(--primary); font-size:.78rem; text-transform:uppercase; }
+      .price { color:var(--success); font-weight:900; }
+      .badge { display:inline-flex; min-height:26px; align-items:center; border-radius:999px; padding:0 9px; background:#dff7e9; color:var(--success); font-weight:900; font-size:.78rem; }
+      .badge.off { background:#f3e2df; color:#8f2f24; }
+      @media (max-width:760px){ .bar{align-items:flex-start; flex-direction:column; padding:16px 0;} .filters{grid-template-columns:1fr;} table{font-size:.86rem;} }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand">TUMOMITO Stock</div>
+        <nav>
+          {% if user_is_admin %}<a href="/">Dashboard</a><a href="/panel/">Panel</a><a href="/admin/">Admin</a>{% endif %}
+          {% if user_is_seller %}<a href="/ventas/">Venta local</a>{% endif %}
+          <a href="/tienda/">Tienda</a>
+          <a href="/cuenta/perfil/">Perfil</a>
+          <a href="/cuenta/logout/">Salir</a>
+        </nav>
+      </div>
+      <section class="container hero">
+        <h1>Consulta de stock para operacion diaria.</h1>
+      </section>
+    </header>
+    <main class="container">
+      <section class="panel">
+        <div class="filters">
+          <input id="searchInput" placeholder="Buscar producto, codigo o proveedor" />
+          <select id="statusSelect"><option value="">Todos</option><option value="available">Disponibles</option><option value="inactive">Inactivos</option><option value="low">Stock bajo</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Codigo</th><th>Producto</th><th>Proveedor</th><th>Stock</th><th>Precio</th><th>Estado</th></tr></thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      const money = new Intl.NumberFormat("es-BO", { style:"currency", currency:"BOB" });
+      const state = { products: [] };
+      const nodes = { search:document.querySelector("#searchInput"), status:document.querySelector("#statusSelect"), body:document.querySelector("#stockBody") };
+      async function loadStock() {
+        const data = await fetch("/api/products/").then((response) => response.json());
+        state.products = Array.isArray(data) ? data : data.results;
+        renderStock();
+      }
+      function renderStock() {
+        const search = nodes.search.value.trim().toLowerCase();
+        const status = nodes.status.value;
+        const products = state.products.filter((product) => {
+          const haystack = `${product.code} ${product.name} ${product.provider_brand}`.toLowerCase();
+          const statusOk = !status || (status === "available" && product.available_for_sale) || (status === "inactive" && !product.active) || (status === "low" && product.stock_total > 0 && product.stock_total <= 3);
+          return (!search || haystack.includes(search)) && statusOk;
+        }).slice(0, 220);
+        nodes.body.innerHTML = products.map((product) => `
+          <tr>
+            <td>${escapeHtml(product.code)}</td>
+            <td>${escapeHtml(product.name)}</td>
+            <td>${escapeHtml(product.provider_brand)}</td>
+            <td><strong>${product.stock_total}</strong></td>
+            <td class="price">${money.format(Number(product.price))}</td>
+            <td><span class="badge ${product.available_for_sale ? "" : "off"}">${product.available_for_sale ? "Disponible" : "No venta"}</span></td>
+          </tr>
+        `).join("");
+      }
+      function escapeHtml(value) { return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+      nodes.search.addEventListener("input", renderStock);
+      nodes.status.addEventListener("input", renderStock);
+      loadStock();
+    </script>
+  </body>
+</html>

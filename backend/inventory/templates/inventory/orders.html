@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Pedidos</title>
+    <style>
+      :root {
+        --primary: #19281d;
+        --primary-2: #233d2b;
+        --secondary: #dfc8a9;
+        --secondary-2: #f4eadc;
+        --paper: #fbf8f1;
+        --surface: #ffffff;
+        --ink: #162019;
+        --muted: #687268;
+        --line: rgba(25, 40, 29, 0.16);
+        --success: #126b46;
+        --danger: #8f2f24;
+        --shadow: 0 18px 50px rgba(25, 40, 29, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      header {
+        background:
+          linear-gradient(115deg, rgba(25, 40, 29, 0.97), rgba(25, 40, 29, 0.66)),
+          url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1600&q=80");
+        background-position: center;
+        background-size: cover;
+        color: var(--secondary-2);
+      }
+
+      .container {
+        width: min(1320px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 78px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 900;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        border: 1px solid rgba(223, 200, 169, 0.28);
+        border-radius: 8px;
+        padding: 0 13px;
+        color: var(--secondary-2);
+        text-decoration: none;
+        font-weight: 800;
+      }
+
+      nav a:hover {
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      .hero {
+        padding: 34px 0 68px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        border: 1px solid rgba(223, 200, 169, 0.45);
+        border-radius: 999px;
+        padding: 0 12px;
+        background: rgba(223, 200, 169, 0.12);
+        color: var(--secondary);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 820px;
+        margin: 16px 0 0;
+        font-size: clamp(2.2rem, 5vw, 4.8rem);
+        line-height: 0.96;
+      }
+
+      .hero p {
+        max-width: 760px;
+        margin: 14px 0 0;
+        color: rgba(244, 234, 220, 0.82);
+      }
+
+      main {
+        padding: 0 0 54px;
+        margin-top: -44px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stat,
+      .panel,
+      .order-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .stat {
+        min-height: 106px;
+        padding: 18px;
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 800;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 9px;
+        color: var(--primary);
+        font-size: 2rem;
+      }
+
+      .panel {
+        margin-top: 16px;
+        padding: 16px;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px 220px;
+        gap: 10px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 12px;
+        background: white;
+        color: var(--ink);
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--secondary);
+        outline: 3px solid rgba(223, 200, 169, 0.35);
+      }
+
+      .orders-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .order-card {
+        overflow: hidden;
+        animation: cardIn 360ms ease both;
+        cursor: pointer;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+
+      .order-card:hover {
+        border-color: rgba(223, 200, 169, 0.8);
+        box-shadow: 0 22px 56px rgba(25, 40, 29, 0.18);
+        transform: translateY(-2px);
+      }
+
+      .order-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px;
+        background: var(--primary);
+        color: var(--secondary-2);
+      }
+
+      .order-head strong {
+        display: block;
+        font-size: 1.1rem;
+      }
+
+      .order-head span {
+        display: block;
+        margin-top: 4px;
+        color: rgba(244, 234, 220, 0.72);
+      }
+
+      .status {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0 10px;
+        background: var(--secondary);
+        color: var(--primary);
+        font-size: 0.78rem;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
+      .order-body {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+
+      .summary-row strong {
+        color: var(--primary);
+        font-size: 1.2rem;
+      }
+
+      .order-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .meta-box {
+        min-height: 72px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fffdf9;
+      }
+
+      .meta-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .meta-box strong {
+        display: block;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+      }
+
+      .items {
+        display: grid;
+        gap: 8px;
+      }
+
+      .item-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .item-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .item-row small,
+      .muted {
+        color: var(--muted);
+      }
+
+      .order-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 2px solid var(--primary);
+        padding-top: 12px;
+        font-size: 1.1rem;
+        font-weight: 900;
+      }
+
+      .empty {
+        display: grid;
+        min-height: 220px;
+        place-items: center;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .detail-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        place-items: center;
+        background: rgba(25, 40, 29, 0.72);
+        padding: 18px;
+      }
+
+      .detail-modal.open {
+        display: grid;
+      }
+
+      .detail-card {
+        width: min(780px, 100%);
+        max-height: calc(100vh - 36px);
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 26px 86px rgba(0, 0, 0, 0.28);
+        animation: cardIn 220ms ease both;
+      }
+
+      .detail-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px;
+        background: var(--primary);
+        color: var(--secondary-2);
+      }
+
+      .detail-head h2 {
+        margin: 0;
+      }
+
+      .detail-close,
+      .receipt-link {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 13px;
+        background: white;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 900;
+      }
+
+      .detail-body {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .detail-box {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fffdf9;
+      }
+
+      .detail-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .detail-box strong {
+        display: block;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+      }
+
+      .detail-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .stats,
+        .filters,
+        .orders-grid,
+        .order-meta,
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .bar {
+          align-items: stretch;
+          flex-direction: column;
+          padding: 16px 0;
+        }
+
+        nav a {
+          flex: 1;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <div class="brand"><span class="brand-mark">T</span><span>TUMOMITO</span></div>
+        <nav>
+          <a href="/tienda/">Tienda</a>
+          {% if user_is_admin %}
+            <a href="/">Dashboard</a>
+            <a href="/panel/">Panel</a>
+            <a href="/admin/">Admin</a>
+          {% elif user_is_seller %}
+            <a href="/ventas/">Venta local</a>
+            <a href="/stock/">Stock</a>
+          {% endif %}
+          <a href="/cuenta/perfil/">Perfil</a>
+          <a href="/cuenta/logout/">Salir</a>
+        </nav>
+      </div>
+      <section class="container hero">
+        <span class="eyebrow">Seguimiento comercial</span>
+        <h1>Pedidos web, pagos QR y stock conectado.</h1>
+        <p>Vista operativa para revisar ventas generadas desde la tienda, clientes, productos y referencias de pago.</p>
+      </section>
+    </header>
+
+    <main class="container">
+      <section class="stats">
+        <div class="stat"><span>Pedidos</span><strong id="ordersCount">0</strong></div>
+        <div class="stat"><span>Ventas registradas</span><strong id="salesTotal">Bs 0,00</strong></div>
+        <div class="stat"><span>Productos vendidos</span><strong id="itemsTotal">0</strong></div>
+        <div class="stat"><span>Pagos QR</span><strong id="qrCount">0</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Buscar cliente, telefono, pedido o referencia QR" />
+          <select id="statusSelect">
+            <option value="">Todos los estados</option>
+            <option value="pending_payment">Pendiente de pago</option>
+            <option value="confirmed">Confirmado</option>
+            <option value="preparing">En preparacion</option>
+            <option value="delivered">Entregado</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+          <select id="sortSelect">
+            <option value="recent">Mas recientes</option>
+            <option value="total_desc">Mayor venta</option>
+            <option value="total_asc">Menor venta</option>
+          </select>
+        </div>
+        <div class="orders-grid" id="ordersGrid"></div>
+      </section>
+    </main>
+
+    <section class="detail-modal" id="orderDetailModal" aria-hidden="true">
+      <article class="detail-card">
+        <div class="detail-head">
+          <h2 id="detailTitle">Detalle de pedido</h2>
+          <button class="detail-close" id="closeDetailButton" type="button">Cerrar</button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+      </article>
+    </section>
+
+    <script>
+      const money = new Intl.NumberFormat("es-BO", { style: "currency", currency: "BOB" });
+      const state = { orders: [] };
+      const nodes = {
+        ordersCount: document.querySelector("#ordersCount"),
+        salesTotal: document.querySelector("#salesTotal"),
+        itemsTotal: document.querySelector("#itemsTotal"),
+        qrCount: document.querySelector("#qrCount"),
+        searchInput: document.querySelector("#searchInput"),
+        statusSelect: document.querySelector("#statusSelect"),
+        sortSelect: document.querySelector("#sortSelect"),
+        ordersGrid: document.querySelector("#ordersGrid"),
+        orderDetailModal: document.querySelector("#orderDetailModal"),
+        detailTitle: document.querySelector("#detailTitle"),
+        detailBody: document.querySelector("#detailBody"),
+        closeDetailButton: document.querySelector("#closeDetailButton"),
+      };
+
+      async function loadOrders() {
+        const orders = await fetch("/api/orders/").then((response) => response.json());
+        state.orders = Array.isArray(orders) ? orders : orders.results;
+        renderStats();
+        renderOrders();
+      }
+
+      function renderStats() {
+        const total = state.orders.reduce((sum, order) => sum + Number(order.total), 0);
+        const items = state.orders.reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0);
+        const qr = state.orders.filter((order) => order.payment && order.payment.method === "qr").length;
+        nodes.ordersCount.textContent = state.orders.length;
+        nodes.salesTotal.textContent = money.format(total);
+        nodes.itemsTotal.textContent = items;
+        nodes.qrCount.textContent = qr;
+      }
+
+      function filteredOrders() {
+        const search = nodes.searchInput.value.trim().toLowerCase();
+        const status = nodes.statusSelect.value;
+        const orders = state.orders.filter((order) => {
+          const haystack = [
+            order.id,
+            order.sale_code || "",
+            order.customer.full_name,
+            order.customer.phone,
+            order.customer.email,
+            order.payment ? order.payment.qr_reference : "",
+            order.items.map((item) => item.product_name).join(" "),
+          ].join(" ").toLowerCase();
+          return (!search || haystack.includes(search)) && (!status || order.status === status);
+        });
+
+        orders.sort((a, b) => {
+          if (nodes.sortSelect.value === "total_desc") return Number(b.total) - Number(a.total);
+          if (nodes.sortSelect.value === "total_asc") return Number(a.total) - Number(b.total);
+          return new Date(b.created_at) - new Date(a.created_at);
+        });
+        return orders;
+      }
+
+      function renderOrders() {
+        const orders = filteredOrders();
+        nodes.ordersGrid.innerHTML = orders.length
+          ? orders.map((order, index) => orderCard(order, index)).join("")
+          : '<div class="empty" style="grid-column:1/-1;">Todavia no hay pedidos con esos filtros.</div>';
+      }
+
+      function orderCard(order, index) {
+        const date = new Date(order.created_at).toLocaleString("es-BO");
+        const units = order.items.reduce((sum, item) => sum + item.quantity, 0);
+        const deliveryLabel = order.fulfillment_method === "delivery" ? "Delivery" : "Recojo local";
+        return `
+          <article class="order-card" role="button" tabindex="0" onclick="openOrderDetail(${order.id})" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openOrderDetail(${order.id}); }" style="animation-delay:${Math.min(index * 30, 240)}ms">
+            <div class="order-head">
+              <div>
+                <strong>${order.sale_code || `Pedido #${order.id}`}</strong>
+                <span>${date}</span>
+              </div>
+              <span class="status">${statusLabel(order.status)}</span>
+            </div>
+            <div class="order-body">
+              <div class="order-meta">
+                <div class="meta-box"><span>Entrega</span><strong>${deliveryLabel}</strong></div>
+                <div class="meta-box"><span>Productos</span><strong>${units} unidad${units === 1 ? "" : "es"}</strong></div>
+                <div class="meta-box"><span>Pago</span><strong>${order.payment ? paymentStatusLabel(order.payment.status) : "Sin pago"}</strong></div>
+              </div>
+              <p class="muted">${compactDeliveryText(order)}</p>
+              <div class="summary-row">
+                <span>Click para ver detalle</span>
+                <strong>${money.format(Number(order.total))}</strong>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function compactDeliveryText(order) {
+        if (order.fulfillment_method === "delivery") {
+          const schedule = order.delivery_scheduled_at ? new Date(order.delivery_scheduled_at).toLocaleString("es-BO") : "Sin horario";
+          return `${escapeHtml(order.delivery_place_name || order.delivery_address || "Delivery")} - ${schedule}`;
+        }
+        return "Recojo en local: presenta el codigo de venta en caja cuando el pedido este pagado.";
+      }
+
+      function openOrderDetail(orderId) {
+        const order = state.orders.find((item) => item.id === orderId);
+        if (!order) return;
+        nodes.detailTitle.textContent = order.sale_code || `Pedido #${order.id}`;
+        nodes.detailBody.innerHTML = orderDetail(order);
+        nodes.orderDetailModal.classList.add("open");
+        nodes.orderDetailModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeOrderDetail() {
+        nodes.orderDetailModal.classList.remove("open");
+        nodes.orderDetailModal.setAttribute("aria-hidden", "true");
+        nodes.detailBody.innerHTML = "";
+      }
+
+      function orderDetail(order) {
+        const paid = order.payment && order.payment.status === "confirmed";
+        const deliveryDetail = order.fulfillment_method === "delivery"
+          ? `
+              <div class="detail-box" style="grid-column:1/-1;">
+                <span>Entrega delivery</span>
+                <strong>${escapeHtml(order.delivery_place_name || order.delivery_address || "Sin direccion")}</strong>
+                <p class="muted">${escapeHtml(order.delivery_address || "")}</p>
+                <p class="muted">Horario: ${order.delivery_scheduled_at ? new Date(order.delivery_scheduled_at).toLocaleString("es-BO") : "Sin horario"} | Costo delivery ${money.format(Number(order.delivery_fee || 0))}</p>
+              </div>
+            `
+          : `
+              <div class="detail-box" style="grid-column:1/-1;">
+                <span>Entrega</span>
+                <strong>Recojo en local</strong>
+                <p class="muted">El cliente presenta el codigo de nota de venta en caja.</p>
+              </div>
+            `;
+        return `
+          <div class="detail-grid">
+            <div class="detail-box"><span>Codigo</span><strong>${escapeHtml(order.sale_code || `Pedido #${order.id}`)}</strong></div>
+            <div class="detail-box"><span>Cliente</span><strong>${escapeHtml(order.customer.full_name)}</strong></div>
+            <div class="detail-box"><span>Telefono</span><strong>${escapeHtml(order.customer.phone)}</strong></div>
+            <div class="detail-box"><span>Correo</span><strong>${escapeHtml(order.customer.email || "-")}</strong></div>
+            <div class="detail-box"><span>Pedido</span><strong>${statusLabel(order.status)}</strong></div>
+            <div class="detail-box"><span>Pago</span><strong>${order.payment ? paymentStatusLabel(order.payment.status) : "Sin pago"}</strong></div>
+            <div class="detail-box"><span>Referencia QR</span><strong>${order.payment ? escapeHtml(order.payment.qr_reference || "-") : "-"}</strong></div>
+            <div class="detail-box"><span>Revision</span><strong>${paymentReviewText(order)}</strong></div>
+            <div class="detail-box"><span>Subtotal</span><strong>${money.format(Number(order.subtotal))}</strong></div>
+            <div class="detail-box"><span>Total</span><strong>${money.format(Number(order.total))}</strong></div>
+            ${deliveryDetail}
+          </div>
+          <div>
+            <h3>Productos comprados</h3>
+            <div class="items">
+              ${order.items.map((item) => `
+                <div class="item-row">
+                  <div>
+                    <strong>${escapeHtml(item.product_name)}</strong>
+                    <small>${escapeHtml(item.product_code)} | ${item.quantity} x ${money.format(Number(item.unit_price))}</small>
+                    ${item.warranty_selected ? `<small>Garantia extendida: ${money.format(Number(item.warranty_total || 0))}</small>` : ""}
+                  </div>
+                  <strong>${money.format(Number(item.line_total))}</strong>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="detail-actions">
+            ${paid ? `<a class="receipt-link" href="/api/orders/${order.id}/receipt.pdf">Descargar comprobante</a>` : '<span class="status">Pendiente de pago</span>'}
+          </div>
+        `;
+      }
+
+      function statusLabel(status) {
+        const labels = {
+          pending_payment: "Pendiente de pago",
+          confirmed: "Confirmado",
+          preparing: "En preparacion",
+          delivered: "Entregado",
+          cancelled: "Cancelado",
+        };
+        return labels[status] || status;
+      }
+
+      function paymentStatusLabel(status) {
+        const labels = {
+          pending: "Pendiente de pago",
+          submitted: "Esperando comprobacion",
+          confirmed: "Confirmado",
+          rejected: "Comprobante rechazado",
+        };
+        return labels[status] || status;
+      }
+
+      function paymentReviewText(order) {
+        if (!order.payment) return "-";
+        if (order.payment.status === "submitted") return "Comprobante enviado. Revision maxima: 24 horas.";
+        if (order.payment.status === "rejected") return order.payment.review_note || "Comprobante rechazado.";
+        if (order.payment.status === "confirmed") return "Pago validado.";
+        return "Pendiente de subir comprobante.";
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      [nodes.searchInput, nodes.statusSelect, nodes.sortSelect].forEach((node) => {
+        node.addEventListener("input", renderOrders);
+      });
+      nodes.closeDetailButton.addEventListener("click", closeOrderDetail);
+      nodes.orderDetailModal.addEventListener("click", (event) => {
+        if (event.target === nodes.orderDetailModal) closeOrderDetail();
+      });
+
+      loadOrders();
+    </script>
+  </body>
+</html>

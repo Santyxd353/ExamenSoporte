@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tumomito
+      POSTGRES_USER: tumomito
+      POSTGRES_PASSWORD: tumomito
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SECRET_KEY: tumomito-docker-development-key
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend,10.0.2.2,*
+      POSTGRES_DB: tumomito
+      POSTGRES_USER: tumomito
+      POSTGRES_PASSWORD: tumomito
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - C:/Users/ASUS/Downloads:/data/downloads:ro
+    depends_on:
+      - db
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+volumes:
+  postgres_data:

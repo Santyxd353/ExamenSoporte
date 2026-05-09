@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Inventario digital</title>
+    <style>
+      :root {
+        --primary: #19281d;
+        --primary-2: #233d2b;
+        --secondary: #dfc8a9;
+        --secondary-2: #f4eadc;
+        --paper: #fbf8f1;
+        --surface: #ffffff;
+        --ink: #162019;
+        --muted: #687268;
+        --line: rgba(25, 40, 29, 0.16);
+        --success: #126b46;
+        --warning: #8a5d00;
+        --danger: #8f2f24;
+        --shadow: 0 18px 50px rgba(25, 40, 29, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      header {
+        background:
+          linear-gradient(120deg, rgba(25, 40, 29, 0.96), rgba(35, 61, 43, 0.88)),
+          url("https://images.unsplash.com/photo-1556742044-3c52d6e88c62?auto=format&fit=crop&w=1800&q=80");
+        background-position: center;
+        background-size: cover;
+        color: var(--secondary-2);
+      }
+
+      .hero {
+        width: min(1320px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 30px 0 72px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 44px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 900;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        border: 1px solid rgba(223, 200, 169, 0.5);
+        border-radius: 8px;
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      .nav-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .nav-actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        border: 1px solid rgba(223, 200, 169, 0.32);
+        border-radius: 8px;
+        padding: 0 14px;
+        background: rgba(223, 200, 169, 0.12);
+        color: var(--secondary-2);
+        text-decoration: none;
+        font-weight: 800;
+      }
+
+      .nav-actions a:hover {
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      h1 {
+        max-width: 860px;
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 4.5rem);
+        line-height: 1;
+      }
+
+      .hero p {
+        max-width: 760px;
+        margin: 18px 0 0;
+        color: rgba(244, 234, 220, 0.84);
+        font-size: 1.1rem;
+      }
+
+      main {
+        width: min(1320px, calc(100% - 32px));
+        margin: -48px auto 52px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stat,
+      .panel,
+      .product {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .stat {
+        min-height: 104px;
+        padding: 18px;
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 10px;
+        color: var(--primary);
+        font-size: 2rem;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .business-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .business-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+
+      .business-card h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+      }
+
+      .business-card strong {
+        display: block;
+        color: var(--primary);
+        font-size: 1.6rem;
+      }
+
+      .business-card span,
+      .business-card small {
+        color: var(--muted);
+      }
+
+      .business-list {
+        display: grid;
+        gap: 8px;
+        max-height: 280px;
+        overflow: auto;
+      }
+
+      .business-item {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fffdf9;
+      }
+
+      .business-item b {
+        display: block;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .panel h2 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .filters {
+        align-self: start;
+      }
+
+      label {
+        display: block;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 800;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 42px;
+        margin-top: 6px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 12px;
+        background: white;
+        color: var(--ink);
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--secondary);
+        outline: 3px solid rgba(223, 200, 169, 0.35);
+      }
+
+      .status-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .secondary-button {
+        width: 100%;
+        min-height: 42px;
+        margin-top: 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--secondary-2);
+        font-weight: 900;
+      }
+
+      .secondary-button:hover {
+        background: var(--primary-2);
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .section-title span {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .catalog {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .product {
+        min-height: 154px;
+        padding: 14px;
+      }
+
+      .product small {
+        color: var(--primary);
+        font-weight: 900;
+      }
+
+      .product h3 {
+        margin: 8px 0;
+        font-size: 0.98rem;
+        line-height: 1.25;
+      }
+
+      .product-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .price {
+        color: var(--success);
+        font-size: 1.1rem;
+        font-weight: 900;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        border-radius: 999px;
+        padding: 0 9px;
+        background: var(--secondary-2);
+        color: var(--primary);
+        font-size: 0.78rem;
+        font-weight: 900;
+      }
+
+      .badge.warning {
+        background: #fff5d6;
+        color: var(--warning);
+      }
+
+      .inventory-panel {
+        grid-column: 1 / -1;
+      }
+
+      .table-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .table-actions select {
+        width: auto;
+        min-width: 140px;
+        margin-top: 0;
+      }
+
+      .table-wrap {
+        max-height: 680px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: middle;
+        font-size: 0.9rem;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--primary);
+        color: var(--secondary-2);
+        font-size: 0.76rem;
+        text-transform: uppercase;
+      }
+
+      td {
+        overflow-wrap: anywhere;
+      }
+
+      th:nth-child(1),
+      td:nth-child(1) {
+        width: 150px;
+      }
+
+      th:nth-child(2),
+      td:nth-child(2) {
+        width: auto;
+      }
+
+      th:nth-child(3),
+      td:nth-child(3) {
+        width: 160px;
+      }
+
+      th:nth-child(4),
+      td:nth-child(4) {
+        width: 120px;
+      }
+
+      th:nth-child(5),
+      td:nth-child(5) {
+        width: 90px;
+        font-weight: 900;
+      }
+
+      th:nth-child(6),
+      td:nth-child(6) {
+        width: 130px;
+        font-weight: 900;
+      }
+
+      th:nth-child(7),
+      td:nth-child(7) {
+        width: 140px;
+      }
+
+      tr:hover td {
+        background: rgba(223, 200, 169, 0.14);
+      }
+
+      .empty {
+        display: none;
+        padding: 28px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 1080px) {
+        .stats,
+        .business-grid,
+        .dashboard-grid,
+        .catalog {
+          grid-template-columns: 1fr;
+        }
+
+        .inventory-panel {
+          grid-column: auto;
+        }
+
+        .table-wrap {
+          max-height: none;
+        }
+
+        table {
+          min-width: 920px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <section class="hero">
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark">T</span>
+            <span>TUMOMITO</span>
+          </div>
+          <nav class="nav-actions">
+            <a href="/tienda/">Tienda</a>
+            <a href="/panel/">Panel</a>
+            <a href="/stock/">Stock</a>
+            <a href="/cuenta/perfil/">Perfil</a>
+            <a href="/admin/">Admin</a>
+            <a href="/cuenta/logout/">Salir</a>
+          </nav>
+        </div>
+        <h1>Inventario importado y listo para ventas digitales.</h1>
+        <p>Productos reales del Excel, stock por proveedor, cat&aacute;logo disponible y precios estimados marcados para revisi&oacute;n comercial.</p>
+      </section>
+    </header>
+
+    <main>
+      <section class="stats" aria-label="Resumen">
+        <div class="stat"><span>Total productos</span><strong id="totalProducts">0</strong></div>
+        <div class="stat"><span>Disponibles</span><strong id="availableProducts">0</strong></div>
+        <div class="stat"><span>Sin stock</span><strong id="zeroStock">0</strong></div>
+        <div class="stat"><span>Precio estimado</span><strong id="estimatedPrices">0</strong></div>
+        <div class="stat"><span>Proveedores</span><strong id="providers">0</strong></div>
+      </section>
+
+      <section class="business-grid" aria-label="Resumen comercial">
+        <article class="business-card">
+          <h2>Ventas registradas</h2>
+          <strong id="salesTotal">Bs 0,00</strong>
+          <span id="ordersTotal">0 pedidos</span>
+        </article>
+        <article class="business-card">
+          <h2>Pagos pendientes</h2>
+          <strong id="pendingPayments">0</strong>
+          <span id="pendingPaymentTotal">Bs 0,00 pendientes</span>
+        </article>
+        <article class="business-card">
+          <h2>Delivery pendiente</h2>
+          <strong id="deliveryPending">0</strong>
+          <span>Horarios reservados no entregados</span>
+        </article>
+        <article class="business-card">
+          <h2>Recojos pendientes</h2>
+          <strong id="pickupPending">0</strong>
+          <span>Notas de venta para entregar en local</span>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <aside class="panel filters">
+          <h2>Filtros</h2>
+          <label>
+            Buscar producto
+            <input id="searchInput" type="search" placeholder="C&oacute;digo, nombre o proveedor" />
+          </label>
+          <label>
+            Proveedor / marca
+            <select id="providerSelect">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <div class="status-row">
+            <label>
+              Estado
+              <select id="statusSelect">
+                <option value="">Todos</option>
+                <option value="available">Disponible</option>
+                <option value="inactive">Inactivo</option>
+              </select>
+            </label>
+            <label>
+              Precio
+              <select id="priceSelect">
+                <option value="">Todos</option>
+                <option value="estimated">Estimado</option>
+                <option value="real">Real</option>
+              </select>
+            </label>
+          </div>
+          <button class="secondary-button" id="clearFilters" type="button">Limpiar filtros</button>
+        </aside>
+
+        <section class="panel">
+          <div class="section-title">
+            <h2>Cat&aacute;logo disponible</h2>
+            <span id="catalogCount">0 productos</span>
+          </div>
+          <div class="catalog" id="catalogGrid"></div>
+        </section>
+
+        <section class="panel inventory-panel">
+          <div class="section-title">
+            <h2>Inventario general</h2>
+            <div class="table-actions">
+              <span id="tableCount">0 productos</span>
+              <select id="visibleRowsSelect" aria-label="Filas visibles">
+                <option value="505">Ver todo</option>
+                <option value="50">50 filas</option>
+                <option value="100">100 filas</option>
+                <option value="200">200 filas</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>C&oacute;digo</th>
+                  <th>Producto</th>
+                  <th>Proveedor</th>
+                  <th>Estado</th>
+                  <th>Stock</th>
+                  <th>Precio</th>
+                  <th>Revisi&oacute;n</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+            <div class="empty" id="emptyState">No hay productos con esos filtros.</div>
+          </div>
+        </section>
+
+        <section class="panel inventory-panel">
+          <div class="section-title">
+            <h2>Operaci&oacute;n comercial</h2>
+            <span>Ventas, delivery y reposici&oacute;n</span>
+          </div>
+          <div class="business-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0;">
+            <div class="business-card">
+              <h2>Pedidos recientes</h2>
+              <div class="business-list" id="recentOrdersList"></div>
+            </div>
+            <div class="business-card">
+              <h2>Agenda delivery</h2>
+              <div class="business-list" id="deliveryScheduleList"></div>
+            </div>
+            <div class="business-card">
+              <h2>Bajo stock</h2>
+              <div class="business-list" id="lowStockList"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        products: [],
+        summary: null,
+        business: null,
+      };
+
+      const money = new Intl.NumberFormat("es-BO", {
+        style: "currency",
+        currency: "BOB",
+      });
+
+      const nodes = {
+        totalProducts: document.querySelector("#totalProducts"),
+        availableProducts: document.querySelector("#availableProducts"),
+        zeroStock: document.querySelector("#zeroStock"),
+        estimatedPrices: document.querySelector("#estimatedPrices"),
+        providers: document.querySelector("#providers"),
+        salesTotal: document.querySelector("#salesTotal"),
+        ordersTotal: document.querySelector("#ordersTotal"),
+        pendingPayments: document.querySelector("#pendingPayments"),
+        pendingPaymentTotal: document.querySelector("#pendingPaymentTotal"),
+        deliveryPending: document.querySelector("#deliveryPending"),
+        pickupPending: document.querySelector("#pickupPending"),
+        recentOrdersList: document.querySelector("#recentOrdersList"),
+        deliveryScheduleList: document.querySelector("#deliveryScheduleList"),
+        lowStockList: document.querySelector("#lowStockList"),
+        searchInput: document.querySelector("#searchInput"),
+        providerSelect: document.querySelector("#providerSelect"),
+        statusSelect: document.querySelector("#statusSelect"),
+        priceSelect: document.querySelector("#priceSelect"),
+        visibleRowsSelect: document.querySelector("#visibleRowsSelect"),
+        clearFilters: document.querySelector("#clearFilters"),
+        catalogGrid: document.querySelector("#catalogGrid"),
+        catalogCount: document.querySelector("#catalogCount"),
+        productsBody: document.querySelector("#productsBody"),
+        tableCount: document.querySelector("#tableCount"),
+        emptyState: document.querySelector("#emptyState"),
+      };
+
+      async function loadDashboard() {
+        const [summary, products, business] = await Promise.all([
+          fetch("/api/inventory/summary/").then((response) => response.json()),
+          fetch("/api/products/").then((response) => response.json()),
+          fetch("/api/business/summary/").then((response) => response.json()),
+        ]);
+
+        state.summary = summary;
+        state.business = business;
+        state.products = Array.isArray(products) ? products : products.results;
+        renderSummary();
+        renderBusinessSummary();
+        renderProviderOptions();
+        renderProducts();
+      }
+
+      function renderSummary() {
+        nodes.totalProducts.textContent = state.summary.total_products;
+        nodes.availableProducts.textContent = state.summary.available_for_sale;
+        nodes.zeroStock.textContent = state.summary.zero_stock_products;
+        nodes.estimatedPrices.textContent = state.summary.estimated_price_products;
+        nodes.providers.textContent = state.summary.providers;
+      }
+
+      function renderBusinessSummary() {
+        nodes.salesTotal.textContent = money.format(Number(state.business.sales_total));
+        nodes.ordersTotal.textContent = `${state.business.orders_total} pedidos`;
+        nodes.pendingPayments.textContent = state.business.pending_payment_orders;
+        nodes.pendingPaymentTotal.textContent = `${money.format(Number(state.business.pending_payment_total))} pendientes`;
+        nodes.deliveryPending.textContent = state.business.delivery_pending;
+        nodes.pickupPending.textContent = state.business.pickup_pending;
+        nodes.recentOrdersList.innerHTML = renderBusinessList(
+          state.business.recent_orders,
+          (order) => `<b>${escapeHtml(order.sale_code || "Sin codigo")} - ${money.format(Number(order.total))}</b><small>${escapeHtml(order.customer)} | ${escapeHtml(order.status)} | ${escapeHtml(order.payment_status)}</small>`
+        );
+        nodes.deliveryScheduleList.innerHTML = renderBusinessList(
+          state.business.delivery_schedule,
+          (order) => `<b>${escapeHtml(order.sale_code || "Sin codigo")} - ${escapeHtml(order.customer)}</b><small>${new Date(order.scheduled_at).toLocaleString("es-BO")} | ${escapeHtml(order.place || "")}</small>`
+        );
+        nodes.lowStockList.innerHTML = renderBusinessList(
+          state.business.low_stock,
+          (product) => `<b>${escapeHtml(product.code)} - ${product.stock_total} unidades</b><small>${escapeHtml(product.name)} | ${escapeHtml(product.provider_brand)}</small>`
+        );
+      }
+
+      function renderBusinessList(items, mapper) {
+        if (!items.length) return '<div class="business-item"><span>Sin datos pendientes.</span></div>';
+        return items.map((item) => `<div class="business-item">${mapper(item)}</div>`).join("");
+      }
+
+      function renderProviderOptions() {
+        const providers = [...new Set(state.products.map((product) => product.provider_brand))].sort();
+        providers.forEach((provider) => {
+          const option = document.createElement("option");
+          option.value = provider;
+          option.textContent = provider;
+          nodes.providerSelect.append(option);
+        });
+      }
+
+      function filteredProducts() {
+        const search = nodes.searchInput.value.trim().toLowerCase();
+        const provider = nodes.providerSelect.value;
+        const status = nodes.statusSelect.value;
+        const price = nodes.priceSelect.value;
+
+        return state.products.filter((product) => {
+          const haystack = `${product.code} ${product.name} ${product.provider_brand}`.toLowerCase();
+          const matchesSearch = !search || haystack.includes(search);
+          const matchesProvider = !provider || product.provider_brand === provider;
+          const matchesStatus =
+            !status ||
+            (status === "available" && product.available_for_sale) ||
+            (status === "inactive" && !product.active);
+          const matchesPrice =
+            !price ||
+            (price === "estimated" && product.price_is_estimated) ||
+            (price === "real" && !product.price_is_estimated);
+
+          return matchesSearch && matchesProvider && matchesStatus && matchesPrice;
+        });
+      }
+
+      function renderProducts() {
+        const products = filteredProducts();
+        const catalog = products.filter((product) => product.available_for_sale).slice(0, 6);
+        const visibleRows = Number(nodes.visibleRowsSelect.value);
+        const tableRows = products.slice(0, visibleRows);
+
+        nodes.catalogGrid.innerHTML = catalog
+          .map(
+            (product) => `
+              <article class="product">
+                <small>${escapeHtml(product.provider_brand)}</small>
+                <h3>${escapeHtml(product.name)}</h3>
+                <span class="badge">${product.stock_total} unidades</span>
+                ${product.price_is_estimated ? '<span class="badge warning">Precio estimado</span>' : ""}
+                <div class="product-footer">
+                  <span class="price">${money.format(Number(product.price))}</span>
+                  <span>${escapeHtml(product.code)}</span>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+
+        nodes.catalogCount.textContent = `${products.filter((product) => product.available_for_sale).length} productos`;
+        nodes.tableCount.textContent =
+          tableRows.length === products.length
+            ? `${products.length} productos`
+            : `Mostrando ${tableRows.length} de ${products.length}`;
+        nodes.emptyState.style.display = products.length ? "none" : "block";
+        nodes.productsBody.innerHTML = tableRows
+          .map(
+            (product) => `
+              <tr>
+                <td>${escapeHtml(product.code)}</td>
+                <td>${escapeHtml(product.name)}</td>
+                <td>${escapeHtml(product.provider_brand)}</td>
+                <td>${product.available_for_sale ? "Disponible" : "Inactivo"}</td>
+                <td>${product.stock_total}</td>
+                <td>${money.format(Number(product.price))}</td>
+                <td>${product.price_is_estimated ? "Precio estimado" : "OK"}</td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      [
+        nodes.searchInput,
+        nodes.providerSelect,
+        nodes.statusSelect,
+        nodes.priceSelect,
+        nodes.visibleRowsSelect,
+      ].forEach((node) => {
+        node.addEventListener("input", renderProducts);
+      });
+
+      nodes.clearFilters.addEventListener("click", () => {
+        nodes.searchInput.value = "";
+        nodes.providerSelect.value = "";
+        nodes.statusSelect.value = "";
+        nodes.priceSelect.value = "";
+        nodes.visibleRowsSelect.value = "505";
+        renderProducts();
+      });
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

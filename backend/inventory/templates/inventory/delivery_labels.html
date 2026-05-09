@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUMOMITO | Etiquetas delivery</title>
+    <style>
+      :root { --primary:#19281d; --secondary:#dfc8a9; --line:rgba(25,40,29,.2); }
+      * { box-sizing:border-box; }
+      body { margin:0; background:#f7f1e8; color:var(--primary); font-family:Arial,sans-serif; }
+      .toolbar { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:16px; background:var(--primary); color:#f4eadc; }
+      .toolbar a,.toolbar button { min-height:38px; border:1px solid rgba(223,200,169,.36); border-radius:8px; background:transparent; color:#f4eadc; padding:0 12px; text-decoration:none; font-weight:700; }
+      .sheet { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; padding:16px; }
+      .label { min-height:260px; border:1px solid var(--line); border-radius:8px; background:white; padding:14px; display:grid; grid-template-columns:minmax(0,1fr) 118px; gap:12px; break-inside:avoid; }
+      .label h2 { margin:0; font-size:1.45rem; }
+      .label p { margin:7px 0; }
+      .code { font-size:1.25rem; font-weight:900; }
+      .qr { width:118px; height:118px; border:1px solid var(--line); border-radius:8px; }
+      .full { grid-column:1 / -1; border-top:1px dashed var(--line); padding-top:8px; }
+      @media print {
+        body { background:white; }
+        .toolbar { display:none; }
+        .sheet { padding:0; gap:8px; }
+        .label { box-shadow:none; }
+      }
+      @media (max-width:780px){ .sheet{grid-template-columns:1fr;} .label{grid-template-columns:1fr;} }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <strong>Etiquetas delivery pagadas{% if selected_date %} - {{ selected_date }}{% endif %}</strong>
+      <div><a href="/panel/">Panel</a><button onclick="window.print()">Imprimir</button></div>
+    </div>
+    <main class="sheet">
+      {% for label in labels %}
+        <article class="label">
+          <div>
+            <h2>TUMOMITO Delivery</h2>
+            <p class="code">{{ label.order.sale_code }}</p>
+            <p><strong>Cliente:</strong> {{ label.order.customer.full_name }}</p>
+            <p><strong>Telefono:</strong> {{ label.order.customer.phone }}</p>
+            <p><strong>Fecha:</strong> {{ label.order.delivery_scheduled_at|date:"d/m/Y H:i" }}</p>
+            <p><strong>Total:</strong> Bs {{ label.order.total }}</p>
+          </div>
+          <div>
+            <img class="qr" src="{{ label.qr }}" alt="QR Google Maps" />
+            <small>Ubicacion Google Maps</small>
+          </div>
+          <p class="full"><strong>Direccion:</strong> {{ label.order.delivery_place_name }} {{ label.order.delivery_address }}</p>
+        </article>
+      {% empty %}
+        <p>No hay pedidos delivery pagados para imprimir.</p>
+      {% endfor %}
+    </main>
+  </body>
+</html>
